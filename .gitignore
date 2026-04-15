@@ -7,4 +7,9 @@ __pycache__/
 dist/
 build/
 *.egg-info/
-
+configs/*
+!configs/herma-4221.example.toml
+fonts/*
+paper-templates/*
+label-templates/*
+serials/*
