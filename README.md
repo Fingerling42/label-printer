@@ -51,6 +51,7 @@ Important values:
 - `left_margin_mm` and `top_margin_mm`: offset of the first sticker from the A4 edges.
 - `label_width_mm` and `label_height_mm`: sticker size from the manufacturer sheet spec.
 - `horizontal_gap_mm` and `vertical_gap_mm`: gap between neighboring stickers.
+- `vertical_row_compensation_mm`: extra upward or downward correction applied for each next row.
 - `x_mm`: serial start position from the left edge of one label.
 - `baseline_from_bottom_mm`: text baseline from the bottom edge of one label.
 - `font_name`: reportlab built-in font name or your custom registered font name.
@@ -61,6 +62,11 @@ Important values:
 The script computes the sheet pitch automatically:
 - `horizontal_pitch = label_width_mm + horizontal_gap_mm`
 - `vertical_pitch = label_height_mm + vertical_gap_mm`
+
+Row compensation is applied separately after the pitch calculation:
+- `y_corrected = y + row * vertical_row_compensation_mm`
+
+Use a positive value when lower rows print too low and need to be lifted upward.
 
 The `[sheet]` section now accepts only the manufacturer-style values above. The old
 `horizontal_pitch_mm` and `vertical_pitch_mm` fields are no longer supported.

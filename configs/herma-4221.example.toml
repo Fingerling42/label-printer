@@ -10,6 +10,7 @@ label_width_mm = 45.72
 label_height_mm = 21.167
 horizontal_gap_mm = 2.54
 vertical_gap_mm = 0.0
+vertical_row_compensation_mm = 0.19
 
 [label]
 template_pdf = "../label-templates/label-template.pdf"

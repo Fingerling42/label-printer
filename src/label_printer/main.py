@@ -41,6 +41,7 @@ class SheetConfig:
     label_height_pt: float
     horizontal_pitch_pt: float
     vertical_pitch_pt: float
+    vertical_row_compensation_pt: float
 
     @property
     def labels_per_page(self) -> int:
@@ -108,6 +109,9 @@ def load_config(config_path: Path) -> AppConfig:
             label_height_pt=mm_to_points(sheet_label_height_mm),
             horizontal_pitch_pt=mm_to_points(horizontal_pitch_mm),
             vertical_pitch_pt=mm_to_points(vertical_pitch_mm),
+            vertical_row_compensation_pt=mm_to_points(
+                float(sheet_raw.get("vertical_row_compensation_mm", 0))
+            ),
         ),
         label=LabelConfig(
             template_pdf=(config_path.parent / label_raw["template_pdf"]).resolve(),
@@ -353,6 +357,7 @@ def generate_pdf(
             - config.sheet.top_margin_pt
             - label_height_pt
             - row * config.sheet.vertical_pitch_pt
+            + row * config.sheet.vertical_row_compensation_pt
         )
 
         pdf.saveState()
