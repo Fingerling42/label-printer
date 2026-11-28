@@ -1,0 +1,32 @@
+# Avery L4778 / 45.72 x 21.17 mm / 48 per A4 sheet
+
+[page]
+size = "A4"
+
+[sheet]
+columns = 4
+rows = 12
+left_margin_mm = 9.75
+top_margin_mm = 21.5
+label_width_mm = 45.72
+label_height_mm = 21.167
+horizontal_gap_mm = 2.54
+vertical_gap_mm = 0.0
+vertical_row_compensation_mm = 0.0
+
+[label]
+template_pdf = ""
+width_mm = 45.72
+height_mm = 21.167
+
+[label.serial]
+x_mm = 0.0
+baseline_from_bottom_mm = 9.4
+font_name = "Helvetica"
+font_size_pt = 8.0
+max_width_mm = 45.72
+align = "center"
+uppercase = true
+
+[serials]
+column = "serial"

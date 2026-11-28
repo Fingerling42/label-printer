@@ -9,6 +9,7 @@ build/
 *.egg-info/
 configs/*
 !configs/herma-4221.example.toml
+!configs/avery-l4778-serial-only.example.toml
 fonts/*
 paper-templates/*
 label-templates/*

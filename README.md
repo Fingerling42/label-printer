@@ -36,6 +36,15 @@ uv run python src/label_printer/main.py \
   --output build/labels-page-tail.pdf
 ```
 
+Example for serial-only stickers without a PDF template:
+
+```bash
+uv run python src/label_printer/main.py \
+  --config configs/avery-l4778-serial-only.example.toml \
+  --serials serials/serials.csv \
+  --output build/serial-only-labels.pdf
+```
+
 ## Config
 
 The config files live in `configs/` and use millimeters for all layout values.
@@ -43,7 +52,7 @@ The config files live in `configs/` and use millimeters for all layout values.
 Main sections:
 - `[page]`: target sheet size.
 - `[sheet]`: sticker grid on the A4 sheet using manufacturer dimensions.
-- `[label]`: single-label template path and size.
+- `[label]`: single-label template path and size. Use `template_pdf = ""` for no template.
 - `[label.serial]`: where and how to draw the serial number on top of the label template.
 - `[serials]`: default CSV column name.
 
@@ -84,12 +93,24 @@ font_path = "../fonts/arial.ttf"
 If `font_path` is omitted, the script will also try to find a matching system font by
 `font_name` in common Windows, Linux, and macOS font directories.
 
+For simple serial-only stickers, leave `template_pdf` empty and center the text:
+
+```toml
+[label]
+template_pdf = ""
+
+[label.serial]
+x_mm = 0
+max_width_mm = 45.72
+align = "center"
+```
+
 ## CSV input
 
 By default the prototype reads the first column if `column` is not configured. If you set `[serials].column = "MAC"` or pass `--column MAC`, it will use that named column from the CSV.
 
 ## Notes
 
-- The single-label PDF template must contain exactly one page.
+- The single-label PDF template must contain exactly one page when `template_pdf` is used.
 - The prototype starts on a fresh sheet by default. Use `--start-position` to resume on a partially used sheet.
 - Multiple CSV files can be passed to `--serials`; they will be appended in the given order.

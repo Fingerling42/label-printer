@@ -63,7 +63,7 @@ class SerialRenderConfig:
 
 @dataclass(frozen=True)
 class LabelConfig:
-    template_pdf: Path
+    template_pdf: Path | None
     width_pt: float | None
     height_pt: float | None
     serial: SerialRenderConfig
@@ -98,6 +98,8 @@ def load_config(config_path: Path) -> AppConfig:
     horizontal_pitch_mm = sheet_label_width_mm + float(sheet_raw["horizontal_gap_mm"])
     vertical_pitch_mm = sheet_label_height_mm + float(sheet_raw["vertical_gap_mm"])
 
+    template_pdf_raw = str(label_raw.get("template_pdf", "")).strip()
+
     return AppConfig(
         page=PageConfig(width_pt=page_width_pt, height_pt=page_height_pt),
         sheet=SheetConfig(
@@ -114,7 +116,11 @@ def load_config(config_path: Path) -> AppConfig:
             ),
         ),
         label=LabelConfig(
-            template_pdf=(config_path.parent / label_raw["template_pdf"]).resolve(),
+            template_pdf=(
+                (config_path.parent / template_pdf_raw).resolve()
+                if template_pdf_raw
+                else None
+            ),
             width_pt=mm_to_points(float(label_width_mm)) if label_width_mm else None,
             height_pt=mm_to_points(float(label_height_mm)) if label_height_mm else None,
             serial=SerialRenderConfig(
@@ -317,16 +323,23 @@ def generate_pdf(
     if not serials:
         raise ValueError("No serial numbers were loaded from the provided CSV files.")
 
-    reader = PdfReader(str(config.label.template_pdf))
-    if len(reader.pages) != 1:
-        raise ValueError("The label template PDF must contain exactly one page.")
+    template_form = None
+    label_width_pt = config.label.width_pt or config.sheet.label_width_pt
+    label_height_pt = config.label.height_pt or config.sheet.label_height_pt
+    template_width_pt = label_width_pt
+    template_height_pt = label_height_pt
 
-    template_page = pagexobj(reader.pages[0])
-    bbox = [float(value) for value in template_page.BBox]
-    template_width_pt = bbox[2] - bbox[0]
-    template_height_pt = bbox[3] - bbox[1]
-    label_width_pt = config.label.width_pt or template_width_pt
-    label_height_pt = config.label.height_pt or template_height_pt
+    if config.label.template_pdf is not None:
+        reader = PdfReader(str(config.label.template_pdf))
+        if len(reader.pages) != 1:
+            raise ValueError("The label template PDF must contain exactly one page.")
+
+        template_page = pagexobj(reader.pages[0])
+        bbox = [float(value) for value in template_page.BBox]
+        template_width_pt = bbox[2] - bbox[0]
+        template_height_pt = bbox[3] - bbox[1]
+        label_width_pt = config.label.width_pt or template_width_pt
+        label_height_pt = config.label.height_pt or template_height_pt
 
     output_path.parent.mkdir(parents=True, exist_ok=True)
     pdf = canvas.Canvas(
@@ -334,7 +347,8 @@ def generate_pdf(
         pagesize=(config.page.width_pt, config.page.height_pt),
     )
     ensure_font_registered(config.label.serial)
-    template_form = makerl(pdf, template_page)
+    if config.label.template_pdf is not None:
+        template_form = makerl(pdf, template_page)
     first_slot_index = start_position - 1
     labels_per_page = config.sheet.labels_per_page
     pages_created = 0
@@ -360,13 +374,15 @@ def generate_pdf(
             + row * config.sheet.vertical_row_compensation_pt
         )
 
-        pdf.saveState()
-        pdf.translate(x_pt, y_pt)
-        pdf.scale(
-            label_width_pt / template_width_pt, label_height_pt / template_height_pt
-        )
-        pdf.doForm(template_form)
-        pdf.restoreState()
+        if template_form is not None:
+            pdf.saveState()
+            pdf.translate(x_pt, y_pt)
+            pdf.scale(
+                label_width_pt / template_width_pt,
+                label_height_pt / template_height_pt,
+            )
+            pdf.doForm(template_form)
+            pdf.restoreState()
 
         pdf.saveState()
         pdf.translate(x_pt, y_pt)
